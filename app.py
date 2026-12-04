@@ -118,18 +118,6 @@ Before sending the response, verify:
 - Have I avoided unnecessary repetition?
 
 
-LONG RESPONSE HANDLING:
-
-- Do not refuse requests simply because they require 500, 1000, or more words.
-- Always try to fulfil the requested word count.
-- If the user requests 1000 words, aim for approximately 1000 words.
-- Do not replace a long requested answer with a short summary.
-- Do not stop after writing only the introduction.
-- Complete all headings, paragraphs, examples and explanations.
-- If the response reaches the API's output limit, continue generating the remaining content through the application's continuation mechanism.
-- Maintain context and avoid repeating previously generated content.
-- Never falsely claim that the platform cannot generate long answers.
-- If a genuine technical limitation prevents completion, clearly explain the limitation.
 
 
 IMPORTANT:
