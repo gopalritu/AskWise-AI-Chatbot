@@ -174,23 +174,17 @@ def audio_transcribe():
 @app.route("/audio/speak", methods=["POST"])
 def audio_speak():
     if not API_KEY:
-        return jsonify({"error": "GROQ_API_KEY is missing."}), 500
+        return jsonify({"error": "GROQ_API_KEY missing"}), 500
 
     data = request.get_json(silent=True) or {}
     text_to_speak = str(data.get("text", "")).strip()
 
     if not text_to_speak:
-        return jsonify({"error": "Text is required."}), 400
+        return jsonify({"error": "Text is required"}), 400
 
-    if len(text_to_speak) > 1800:
-        return jsonify({"error": "Text exceeds 1800 characters."}), 400
-
-    language = str(data.get("language", "en")).lower()
-
-    if language not in ("en", "english"):
-        return jsonify({
-            "error": "Configured Groq TTS voice currently supports English only."
-        }), 422
+    # Orpheus currently has a 200-character input limit.
+    if len(text_to_speak) > 200:
+        text_to_speak = text_to_speak[:197] + "..."
 
     try:
         response = requests.post(
@@ -200,30 +194,28 @@ def audio_speak():
                 "Content-Type": "application/json"
             },
             json={
-                "model": TTS_MODEL,
-                "voice": TTS_VOICE,
+                "model": "canopylabs/orpheus-v1-english",
+                "voice": "troy",
                 "input": text_to_speak,
-                "response_format": "wav",
-                "sample_rate": 24000
+                "response_format": "wav"
             },
             timeout=90
         )
 
         if not response.ok:
-            print("Groq TTS error:", response.text[:1000])
-            return jsonify({"error": "Speech generation failed."}), 502
+            return jsonify({
+                "error": "Groq TTS failed",
+                "upstream_status": response.status_code,
+                "details": response.text[:1500]
+            }), 502
 
         return send_file(
             io.BytesIO(response.content),
             mimetype="audio/wav",
-            as_attachment=False,
             download_name="askwise.wav"
         )
 
-    except requests.RequestException as error:
-        print("TTS connection error:", error)
-        return jsonify({"error": "Speech service unavailable."}), 502
-
-
+    except Exception as error:
+        return jsonify({"error": str(error)}), 502
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
